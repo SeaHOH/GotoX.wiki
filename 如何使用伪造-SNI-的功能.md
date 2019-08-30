@@ -10,18 +10,21 @@
 
 - 在 GotoX 中该如何设置和修改 SNI？  
     具体配置位置为 `config/ActionFilter.ini`，仅 fakecert 规则适用。  
-    写法为：`域名 = SNI`（SNI 即以下几个选项），可参考[默认配置示例](https://github.com/SeaHOH/GotoX/blob/master/config/ActionFilter.ini)。  
-    - 直接填写替代的域名字符串
-    - 仅 `@none`，不发送 SNI
-    - 仅 `*`，随机，默认生成方法
-    - `*` 作为通配符，限定部分随机
-    - `*{n}` 作为通配符，限定部分随机，`n` 为可指定的长度数字
+    写法为：`域名 = Host@SNI`，可参考[默认配置示例](https://github.com/SeaHOH/GotoX/blob/master/config/ActionFilter.ini)。  
+    - Host 是用于替代 Host 头域来验证证书是否匹配
+    - SNI 是用于设置 SNI 名称
+    - 可以省略 `Host@` 直接填写 SNI 名称
+    - Host 为 `same`，以 SNI 名称替代 Host 头域来验证证书是否匹配
+    - Host 为 `none`，不验证 Host 头域是否匹配证书
+    - SNI 为 `none`，不发送 SNI
+    - SNI 为 `*`，随机生成 SNI 名称
+    - `*` 作为通配符用于 SNI，限定 SNI 名称部分随机
+    - `*{n}` 作为通配符用于 SNI，同上，可指定随机部分长度为数字 n
 
     部分网站因为 IPv4 IP 被封锁，需配合 IPv6 IP 使用（如果有），可以在 `forward/direct` 规则中用 `@v6` 限定。
 
 - 如何判断网站是否被 GFW 封锁 SNI？以及如何选择伪造的 SNI 名称？  
     1. 在浏览器中新建标签页
-
     1. 按下 `F12` 打开开发者工具，选择 `网络/network` 面板
     1. 在地址栏中输入转到使用 HTTPS 的目标网址，等待页面加载完成，面板日志会记录失败的请求
     1. 点击日志条目查看，一般 `消息头/Headers` 中没有 `响应头/Response Header` 的就是 SNI 封锁
@@ -34,3 +37,44 @@
         `www.instagram.com = graph.cdninstagram.com`
     1. 也可以尝试其它你像要使用的 SNI 名称
     1. 如果被封锁网站与其它网站共用 IP（如免费 CDN），则必须发送 SNI，且保留主域名不变
+
+- 使用 CNAME 作为 SNI：  
+    1. 使用 nsloookup 或 dig 查询主机名 Host 的 CNAME 记录，这里以 nsloookup 为例：
+        ```shell
+        user>nsloookup
+        Server/服务器: ...
+        Default server/默认服务器: ...
+        Address: ...
+        > set q=cname
+        ```
+    1. 当 CNAME 与 SNI 同域，以 github 上传下载文件的域名为例：
+        ```shell
+        > github-production-upload-manifest-file-ffffff.s3.amazonaws.com
+        Server/服务器: ...
+        Default server/默认服务器: ...
+        
+        Non-authoritative answer/非权威应答:
+        github-production-upload-manifest-file-ffffff.s3.amazonaws.com  canonical name = s3-1-w.amazonaws.com
+        > github-production-release-asset-ffffff.s3.amazonaws.com
+        Server/服务器: ...
+        Default server/默认服务器: ...
+        
+        Non-authoritative answer/非权威应答:
+        github-production-release-asset-ffffff.s3.amazonaws.com  canonical name = s3-1-w.amazonaws.com
+        ```
+        CNAME 都是同一个 `s3-1-w.amazonaws.com`，可以用正则匹配主机名简写成一条规则：  
+        `@^github.+s3.amazonaws.com$ = s3-1-w.amazonaws.com`
+
+    1. 当 CNAME 与 SNI 不同域，以 nytimes 中文域名为例：
+        ```shell
+        > cn.nytimes.com
+        Server/服务器: ...
+        Default server/默认服务器: ...
+        
+        Non-authoritative answer/非权威应答:
+        cn.nytimes.com  canonical name = d1f1eryiqyjs0r.cloudfront.net
+        ```
+        由于 `d1f1eryiqyjs0r.cloudfront.net` 与 `cn.nytimes.com` 不同域，无法通过证书验证，需要使用 `same` 关键字来配置：  
+        `cn.nytimes.com = same@d1f1eryiqyjs0r.cloudfront.net`
+
+    1. 根据环境不同，查询到的 CNAME 也不一定相同，根据实际查询到的值设置即可
