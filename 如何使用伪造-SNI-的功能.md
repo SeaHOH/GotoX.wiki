@@ -37,7 +37,7 @@
         `.palemoon.org = img.palemoon.org`  
     1. 或者修改成同一个服务器的其它未封锁域名，如：  
         `www.instagram.com = graph.cdninstagram.com`
-    1. 也可以尝试其它你像要使用的 SNI 名称
+    1. 也可以尝试其它你想要使用的 SNI 名称
     1. 如果被封锁网站与其它网站共用 IP（如免费 CDN），则必须发送 SNI，且保留主域名不变
 
 - 使用 CNAME（如果有）作为 SNI：  
