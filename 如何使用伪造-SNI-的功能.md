@@ -1,15 +1,25 @@
-- 什么是 SNI？  
+- ### 什么是 SNI？
     https://zh.wikipedia.org/wiki/服务器名称指示
 
-- 被封锁网站的 SNI 和 GFW 有什么关系？  
+- ### 被封锁网站的 SNI 和 GFW 有什么关系？
     https://zh.wikipedia.org/wiki/防火長城#针对SNI的连接
 
-- 如何绕过 GFW 对 SNI 的封锁？  
-    修改 TLS 连接原本的 SNI 为其它未封锁的名称，或者不设置发送 SNI 扩展。  
-    另，SNI 的封锁通常伴随着 DNS 污染，可以使用专门的工具，也可以在[主配置](https://github.com/SeaHOH/GotoX/blob/bf6c4af0e2dcf541239380172c12af4c6f72fef3/config/Config.ini#L267)中设置优先 DoH 解析（IP 延迟会影响解析速度）。
+- ### 如何绕过 GFW 对 SNI 的封锁？
+    修改 TLS 连接原本的 SNI 为其它未封锁的名称，或者设置不发送 SNI 扩展。
 
-- 在 GotoX 中该如何设置和修改 SNI？  
-    具体配置位置为 `config/ActionFilter.ini`，仅 fakecert 规则适用。  
+- ### 如何排除 DNS 污染和 IP 封锁？
+    排除以下情况才适用伪造 SNI 以绕过封锁的方法：
+    - DNS 污染  
+
+      SNI 的封锁通常伴随着 DNS 污染，在[主配置](https://github.com/SeaHOH/GotoX/blob/68098acb99adb6d68c5e3f616049416375482024/config/Config.ini#L275-L304)中设置优先使用谷歌 DNS-over-HTTP（IP 延迟会影响解析速度）或者你选择的其它反 DNS 污染的工具（如 Pcap_DNSProxy）以确保 DNS 结果无污染，此时通过 GotoX 的 `forward/direct` 动作访问，可以在日志中看到连接使用的 IP 地址。
+
+    - IP 封锁  
+
+      Ping 无污染解析到的 IP，如没有回应则属于 IP 封锁。
+
+- ### 在 GotoX 中该如何设置和修改 SNI？
+    具体配置位置为 `config/ActionFilter.ini`，**仅 fakecert 规则适用，其作用范围也仅限于 `forward/direct` 动作，请不要同时配置优先匹配这两个动作之外的其它规则**。  
+
     写法为：`域名 = Host@SNI`，可参考[默认配置示例](https://github.com/SeaHOH/GotoX/blob/master/config/ActionFilter.ini)。  
     - Host 是用于替代 Host 头域来验证证书是否匹配
 
@@ -22,25 +32,25 @@
     - `*` 作为通配符用于 SNI，限定 SNI 名称部分随机
     - `*{n}` 作为通配符用于 SNI，同上，可指定随机部分长度为数字 n
 
-    部分网站因为 IPv4 IP 被封锁，需配合 IPv6 IP 使用（如果有），可以在 `forward/direct` 规则中用 `@v6` 限定。
+    部分网站因为 IPv4 IP 被封锁，需配合 IPv6 IP 使用（如果有且未被封锁），可以在 `forward/direct` 规则中用 `@v6` 限定。
 
-- 如何判断网站是否被 GFW 封锁 SNI？以及如何选择伪造的 SNI 名称？  
+- ### 如何判断网站是否被 GFW 封锁 SNI，以及如何选择伪造的 SNI 名称？
     1. 在浏览器中新建标签页
 
     1. 按下 `F12` 打开开发者工具，选择 `网络/network` 面板
     1. 在地址栏中输入转到使用 HTTPS 的目标网址，等待页面加载完成，面板日志会记录失败的请求
-    1. 点击日志条目查看，一般 `消息头/Headers` 中没有 `响应头/Response Header` 的就是 SNI 封锁
-    1. Ping 上一步得到的域名，如果有回应，基本可以肯定就是 SNI 封锁，否则就是 DNS 污染或 IP 封锁
-    1. 可以先尝试不发送 SNI，服务器将发送默认证书，如果证书匹配则连接成功
-    1. 如果上一步失败，尝试限定使用 IPv6 连接（如果有）
+    1. 点击日志条目查看，如果 `消息头/Headers` 中没有 `响应头/Response Header` 这个域名可能就是被 SNI 封锁
+    1. （如已排除 DNS 污染和 IP 封锁可跳过此步骤）Ping 上一步得到的域名，如果有回应，基本可以肯定就是 SNI 封锁，否则就是 DNS 污染或 IP 封锁
+    1. 可以先尝试不发送 SNI（配置方法见上方），服务器将发送默认证书，如果证书匹配则连接成功
+    1. 如果上一步失败，尝试限定使用 IPv6 连接（如果有且未被封锁）
     1. 如果上一步失败，尝试修改原域名的次级域名作为 SNI，如：  
         `.palemoon.org = img.palemoon.org`  
     1. 或者修改成同一个服务器的其它未封锁域名，如：  
         `www.instagram.com = graph.cdninstagram.com`
-    1. 也可以尝试其它你想要使用的 SNI 名称
-    1. 如果被封锁网站与其它网站共用 IP（如免费 CDN），则必须发送 SNI，且保留主域名不变
+    1. 也可以尝试任意其它你想要使用的 SNI 名称
+    1. 如果被封锁网站与其它网站共用 IP（如免费 CDN），则**必须发送 SNI**，且**保留主域名不变**
 
-- 使用 CNAME（如果有）作为 SNI：  
+- ### 使用 CNAME（如果有）作为 SNI
     1. 使用 nsloookup 或 dig 查询主机名 Host 的 CNAME 记录，这里以 nsloookup 为例：
         ```shell
         user>nsloookup
