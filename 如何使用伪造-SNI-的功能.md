@@ -2,7 +2,7 @@
     https://zh.wikipedia.org/wiki/服务器名称指示
 
 - ### 被封锁网站的 SNI 和 GFW 有什么关系？
-    https://zh.wikipedia.org/wiki/防火長城#针对SNI的连接
+    https://zh.wikipedia.org/wiki/防火長城#针对TLS的SNI阻断
 
 - ### 如何绕过 GFW 对 SNI 的封锁？
     修改 TLS 连接原本的 SNI 为其它未封锁的名称，或者设置不发送 SNI 扩展。
