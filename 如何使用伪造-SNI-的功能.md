@@ -11,7 +11,7 @@
     排除以下情况才适用伪造 SNI 以绕过封锁的方法：
     - DNS 污染  
 
-      SNI 的封锁通常伴随着 DNS 污染，在[主配置](https://github.com/SeaHOH/GotoX/blob/68098acb99adb6d68c5e3f616049416375482024/config/Config.ini#L275-L304)中设置优先使用谷歌 DNS-over-HTTP（IP 延迟会影响解析速度）或者你选择的其它反 DNS 污染的工具（如 Pcap_DNSProxy）以确保 DNS 结果无污染，此时通过 GotoX 的 `forward/direct` 动作访问，可以在日志中看到连接使用的 IP 地址。
+      SNI 的封锁通常伴随着 DNS 污染，在[主配置](https://github.com/SeaHOH/GotoX/blob/68098acb99adb6d68c5e3f616049416375482024/config/Config.ini#L275-L304)中设置优先使用 DNS-over-HTTP（IP 延迟会影响解析速度）或者你选择的其它反 DNS 污染的工具（如 Pcap_DNSProxy）以确保 DNS 结果无污染，此时通过 GotoX 的 `forward/direct` 动作访问，可以在日志中看到连接使用的 IP 地址。
 
     - IP 封锁  
 
