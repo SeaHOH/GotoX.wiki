@@ -7,15 +7,19 @@
 - ### 如何绕过 GFW 对 SNI 的封锁？
     修改 TLS 连接原本的 SNI 为其它未封锁的名称，或者设置不发送 SNI 扩展。
 
-- ### 如何排除 DNS 污染和 IP 封锁？
+- ### 伪造 SNI 的方法有何限制？
     排除以下情况才适用伪造 SNI 以绕过封锁的方法：
-    - DNS 污染  
+    - DNS 污染，可以解决  
 
       SNI 的封锁通常伴随着 DNS 污染，在[主配置](https://github.com/SeaHOH/GotoX/blob/68098acb99adb6d68c5e3f616049416375482024/config/Config.ini#L275-L304)中设置优先使用 DNS-over-HTTP（IP 延迟会影响解析速度）或者你选择的其它反 DNS 污染的工具（如 Pcap_DNSProxy）以确保 DNS 结果无污染，此时通过 GotoX 的 `forward/direct` 动作访问，可以在日志中看到连接使用的 IP 地址。
 
-    - IP 封锁  
+    - IP 封锁，**无法解决**  
 
       Ping 无污染解析到的 IP，如没有回应则属于 IP 封锁。
+
+    - 网站服务器有严格的 SNI 安全设置，**无法解决**  
+
+      通常表现为证书无法验证，伪造 SNI 连接失败；还可能直接返回错误页面。
 
 - ### 在 GotoX 中该如何设置和修改 SNI？
     具体配置位置为 `config/ActionFilter.ini`，**仅 fakecert 规则适用，其作用范围也仅限于 `forward/direct` 动作，请不要同时配置优先匹配这两个动作之外的其它规则**。  
