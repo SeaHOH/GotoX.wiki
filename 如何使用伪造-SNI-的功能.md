@@ -55,6 +55,7 @@
     1. 如果被封锁网站与其它网站共用 IP（如免费 CDN），则**必须发送 SNI**，且**保留主域名不变**
 
 - ### 使用 CNAME（如果有）作为 SNI
+    （**有人发现了华点**：如果本机 DNS 没有做反污染措施，那么以下操作多半是不会返回任何 CNAME 的。附上发现者提供的网页工具替代 https://www.diggui.com/ ）
     1. 使用 nsloookup 或 dig 查询主机名 Host 的 CNAME 记录，这里以 nsloookup 为例：
         ```shell
         user>nsloookup
