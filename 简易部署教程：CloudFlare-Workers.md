@@ -18,4 +18,4 @@
 1. 左上角可以修改 worker 名称，复制 GotoX/remote/cloudflare_workers/index.js 内容到左边的代码框，再点击下方的按钮即部署完毕。  
 ![](cfw06.png)
 
-1. 将完整的 worker 域名填写到 GotoX/config/Config.ini 的 [cfw/worker] 中，并在 GotoX/config/ActionFilter.ini 配置要使用 worker 的域名，即可正常使用。
+1. 将完整的 worker 域名填写到 GotoX/config/Config.ini 的 [cfw/worker] 中，即可正常使用。
